@@ -87,6 +87,19 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(history[0]["p50_ms"], 20.0)
         self.assertEqual(history[0]["block"], 100)
 
+    def test_failed_sample_is_stored(self):
+        sample = Sample(
+            endpoint="beta", url="https://b.test", latencies=[], error="TimeoutError: timed out"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            connection = store.connect(Path(tmp) / "runs.sqlite3")
+            store.init_db(connection)
+            store.record_sample(connection, "run-2", "2024-01-02T00:00:00+00:00", sample)
+            history = store.endpoint_history(connection, "beta")
+            connection.close()
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["p50_ms"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
