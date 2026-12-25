@@ -15,7 +15,6 @@ A small probe that measures JSON-RPC latency and block freshness across a list o
 - Blank lines and lines starting with `#` are skipped
 - Duplicate names keep the first entry and drop the later one
 - A failed request stops sampling for that endpoint and records the error text
-- Endpoints with no head block are shown with `-` and a lag of zero
 - Exit code is 0 when all endpoints answered, 1 when any failed, 2 on bad arguments
 
 ## Usage
@@ -30,12 +29,12 @@ alpha         yes  41.2   88.4   18200441     0
 beta          yes  63.9  121.0   18200439     2
 ```
 
-Sample endpoints file:
+## Store
+
+Every sample lands in SQLite, so old runs stay queryable:
 
 ```
-# name url
-alpha https://rpc-a.test
-beta  https://rpc-b.test
+sqlite3 rpclat.sqlite3 "select endpoint, p50_ms, block from runs order by created_at desc limit 5;"
 ```
 
 ## Caveats
